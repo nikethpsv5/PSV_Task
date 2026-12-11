@@ -1,2 +1,50 @@
 /* Write a program to turn ON an LED when the push button connected to PA0 is
 pressed and turn it OFF when the button is released.  */
+
+PA0-> input
+PE9->output
+*/
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOE */
+#define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
+#define GPIOE_IDR     (*(volatile uint32_t *)0x48001014)
+
+/* GPIOA */ 
+#define GPIOA_MODER   (*(volatile uint32_t *)0x48000000)
+#define GPIOA_ODR     (*(volatile uint32_t *)0x48000010)
+
+int main(void)
+{
+    /* 1. Enable clock for GPIOE */
+    RCC_AHBENR |= (1U << 17);
+
+    /* 2. Enable clock for GPIOA */
+    RCC_AHBENR |= (1U << 21);
+
+    /* 3. Configure PE9 as Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* 4. Configure PA0 as Output */
+    GPIOE_MODER &= ~(3U << 18);
+    GPIOE_MODER |=  (1U << 18);
+
+    /* 5. Continuously monitor switch and control LED */
+    while(1)
+    {
+        if((GPIOA_IDR & (1U << 0)) == 0U)
+        {
+            /* Switch Pressed */
+            GPIOE_ODR |= (1U << 9);
+        }
+        else
+        {
+            /* Switch Released */
+            GPIOE_ODR &= ~(1U << 9);
+        }
+    }
+}
