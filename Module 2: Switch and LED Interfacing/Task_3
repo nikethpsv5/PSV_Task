@@ -2,7 +2,9 @@
 PE12, PE14), and the second press turns ON the remaining LEDs (PE9, PE11, PE13,
 PE15).
 PA0-input 
-PE8,PE9,PE10,PE11,PE12,PE13,PE14,PE15-output
+PE8,PE9,PE10,PE11,PE12,PE13,PE14,PE15-output   
+1st button press 10101010
+2nd button press 01010101
 */
 #include <stdint.h>
 
