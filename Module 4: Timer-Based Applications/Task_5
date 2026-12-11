@@ -1,0 +1,4 @@
+/* Develop a Smart Alert System using the STM32F303 Discovery Board by integrating
+eight LEDs, a push button, a buzzer and TIM2. The system should activate a
+predefined LED sequence and buzzer alarm when the push button is pressed, and
+automatically stop the alert after a predefined duration. */
