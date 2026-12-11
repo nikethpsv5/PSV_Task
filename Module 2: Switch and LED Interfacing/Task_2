@@ -11,11 +11,11 @@ PE9->output
 
 /* GPIOE */
 #define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
-#define GPIOE_IDR     (*(volatile uint32_t *)0x48001014)
+#define GPIOE_ODR     (*(volatile uint32_t *)0x48001014)
 
 /* GPIOA */ 
 #define GPIOA_MODER   (*(volatile uint32_t *)0x48000000)
-#define GPIOA_ODR     (*(volatile uint32_t *)0x48000010)
+#define GPIOA_IDR     (*(volatile uint32_t *)0x48000010)
 
 int main(void)
 {
