@@ -38,12 +38,12 @@ int main(void)
         if((GPIOA_IDR & (1U << 0)) == 0U)
         {
             /* Switch Pressed */
-            GPIOE_ODR |= (1U << 0);
+            GPIOE_ODR |= (1U << 9);
         }
         else
         {
             /* Switch Released */
-            GPIOE_ODR &= ~(1U << 0);
+            GPIOE_ODR &= ~(1U << 9);
         }
     }
 }
