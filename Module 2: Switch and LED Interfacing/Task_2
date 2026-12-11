@@ -25,25 +25,26 @@ int main(void)
     /* 2. Enable clock for GPIOA */
     RCC_AHBENR |= (1U << 21);
 
-    /* 3. Configure PE9 as Input */
+    /* 3. Configure PA0 as Input */
     GPIOA_MODER &= ~(3U << 0);
 
-    /* 4. Configure PA0 as Output */
+    /* 4. Configure PE9 as Output */
     GPIOE_MODER &= ~(3U << 18);
     GPIOE_MODER |=  (1U << 18);
 
-    /* 5. Continuously monitor switch and control LED */
+    /* 5. Continuously monitor switch and toggel LED */
+      uint8_t prevState = 1;
+
     while(1)
     {
-        if((GPIOA_IDR & (1U << 0)) == 0U)
-        {
-            /* Switch Pressed */
-            GPIOE_ODR |= (1U << 9);
-        }
-        else
-        {
-            /* Switch Released */
-            GPIOE_ODR &= ~(1U << 9);
-        }
+    uint8_t currState = (GPIOA_IDR & (1U<<0));
+
+    if((currState == 0) && (prevState != 0))
+    {
+        GPIOE_ODR ^= (1U << 9);
+    }
+
+    prevState = currState;
     }
 }
+    
