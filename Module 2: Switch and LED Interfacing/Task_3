@@ -1,1 +1,4 @@
-/*  */
+/* Write a program in which the first switch press turns ON alternate LEDs (PE8, PE10,
+PE12, PE14), and the second press turns ON the remaining LEDs (PE9, PE11, PE13,
+PE15).
+*/
