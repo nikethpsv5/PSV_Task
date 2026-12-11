@@ -1,3 +1,67 @@
 /* Write a program in which every press of the switch connected to PA0 moves the
 glowing LED to the next position, starting from PE8 and ending at PE15. After PE15,
-restart from PE8.  */
+restart from PE8.
+PA0->Input
+PE8-P15 ->Output
+Initial State
+PE15 PE14 PE13 PE12 PE11 PE10 PE9 PE8
+ 0    0    0    0    0    0   0   1
+First Button Press
+PE15 PE14 PE13 PE12 PE11 PE10 PE9 PE8
+ 0    0    0    0    0    0   1   0
+After PE15
+   ↓ press
+Restart from PE8.
+*/
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOA */
+#define GPIOA_MODER   (*(volatile uint32_t *)0x48000000)
+#define GPIOA_IDR     (*(volatile uint32_t *)0x48000010)
+
+/* GPIOE */
+#define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR     (*(volatile uint32_t *)0x48001014)
+
+int main(void)
+{
+    /* 1. Enable clock for GPIOA */
+    RCC_AHBENR |= (1U << 17);
+
+    /* 2. Enable clock for GPIOE */
+    RCC_AHBENR |= (1U << 21);
+
+    /* 3. Configure PA0 as Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* 4. Configure PE9 as Output */
+    for(pin=8; pin<=15; pin++)
+    {
+    GPIOE_MODER &= ~(3U << (2 * pin));
+    GPIOE_MODER |=  (1U << (2 * pin));
+    }
+/*logic */
+     unit8_t led=8;
+    prestate=1;
+ while(1)
+{
+  read switch 
+  if (new button press detected)
+ {
+  led++;
+  if (led>15)
+     {
+      led=8;
+     }
+
+    GPIOE_ODR = (1<<led);
+}
+}
+}
+
+
+
