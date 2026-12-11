@@ -60,8 +60,8 @@ int main (void)
 /* Configure PE8-PE15 as output PE8,PE9.PE10,PE11,PE12,PE13,PE14,PE15 */  
   for (int pin=8; pin<=15; pin++)
 {
-	GPIOE_MODER &= (3U<< (pin * 2));
-	GPIOE_ODR |= ~(1U<< (pin * 2));
+	GPIOE_MODER &= ~(3U<< (pin * 2));
+	GPIOE_ODR   |=  (1U<< (pin * 2));
 }
  /* Configure TIM2 */
 /* Disable TIM2 */
