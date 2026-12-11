@@ -1,7 +1,7 @@
 /*  Write a program to toggle an LED connected to PE9 every time the push button
 connected to PA0 is pressed
-PE9-> input
-PA0->output
+PA0-> input
+PE9->output
 */
 
 #include <stdint.h>
@@ -29,21 +29,21 @@ int main(void)
     GPIOA_MODER &= ~(3U << 0);
 
     /* 4. Configure PA0 as Output */
-    GPIOE_MODER &= ~(3U << 0);
-    GPIOE_MODER |=  (1U << 0);
+    GPIOE_MODER &= ~(3U << 18);
+    GPIOE_MODER |=  (1U << 18);
 
     /* 5. Continuously monitor switch and control LED */
     while(1)
     {
-        if((GPIOE_IDR & (1U << 0)) == 0U)
+        if((GPIOA_IDR & (1U << 0)) == 0U)
         {
             /* Switch Pressed */
-            GPIOA_ODR |= (1U << 0);
+            GPIOE_ODR |= (1U << 0);
         }
         else
         {
             /* Switch Released */
-            GPIOA_ODR &= ~(1U << 0);
+            GPIOE_ODR &= ~(1U << 0);
         }
     }
 }
