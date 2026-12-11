@@ -43,7 +43,7 @@ void delay_1sec(void)
 
   /* Disable TIM2 */
 
-	TIM2_CR1 |= ~(1U << 0);
+	TIM2_CR1 &= ~(1U << 0);
 }
 
 
@@ -59,8 +59,8 @@ int main (void)
 
 /* Configure PE9 as output */
 
-	GPIOE_MODER &=(3U<<18);
-	GPIOE_ODR |= ~(1U<<18);
+	GPIOE_MODER &= ~(3U<<18);
+	GPIOE_ODR |= (1U<<18);
 
  /* Configure TIM2 */
 /* Disable TIM2 */
