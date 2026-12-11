@@ -2,7 +2,19 @@
 pressed and display the counter value in binary format using eight LEDs (PE8–PE15).
 PA0-input 
 PE8,PE9,PE10,PE11,PE12,PE13,PE14,PE15-output
+logic - GPIOE_ODR = (count << 8);
+ex- count =5 [binary = 00000000 00000101]
+(5<<8)   left shift 8 -> [00000101  00000000]
+PE15 PE14 PE13 PE12 PE11 PE10 PE9 PE8
+ 0    0    0    0    0    1   0  1
 binary format
+Counter = 0 -> 00000000
+Counter = 1 -> 00000001
+Counter = 2 -> 00000010
+Counter = 3 -> 00000011
+Counter = 4 -> 00000100
+...
+Counter = 255 -> 11111111
 */
 
 #include <stdint.h>
@@ -35,9 +47,24 @@ int main(void)
       GPIOE_MODER &= ~(3U << (2* pin));
       GPIOE_MODER |=  (1U << (2* pin));
     }
-   while(1)
+     uint8_t count = 0;
+    uint8_t prevState = 1;
+
+while(1)
+{
+    uint8_t currState;
+
+    currState = (GPIOA_IDR & (1U<<0));
+
+    /* Detect button press */
+    if((currState == 0) && (prevState != 0))
     {
-    
+        count++;
+
+        GPIOE_ODR = (count << 8);
     }
+
+    prevState = currState;
+}
 }
 
