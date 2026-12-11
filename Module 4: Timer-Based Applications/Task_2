@@ -1,2 +1,91 @@
 /* Write a program to generate a 200 ms delay using TIM2 and implement a running
 LED pattern across PE8–PE15.*/
+
+
+#include <stdint.h>
+
+/* RCC Registers */
+#define RCC_AHBENR (*(volatile uint32_t*)0x40021014)
+#define RCC_APB1ENR (*(volatile uint32_t*)0x4002101C)
+
+
+/* GPIOE Registers */
+
+#define GPIOE_MODER (*(volatile uint32_t*)0x48001000)
+#define GPIOE_ODR (*(volatile uint32_t*)0x48001014)
+
+
+/* TIM2 Registers */
+#define TIM2_SR (*(volatile uint32_t*)0x40000010)
+#define TIM2_EGR (*(volatile uint32_t*)0x40000014)
+#define TIM2_CNT (*(volatile uint32_t*)0x40000024)
+#define TIM2_PSC (*(volatile uint32_t*)0x40000028)
+#define TIM2_ARR (*(volatile uint32_t*)0x4000002C)
+#define TIM2_CR1 (*(volatile uint32_t*)0x40000000)
+
+/* Function to generate 200ms delay using TIM2 */
+void delay_200msec(void)
+{
+ /* Reset counter */
+   TIM2_CNT = 0;
+
+ /* Clear update interrupt flag */
+   TIM2_SR &= ~(1<<0);
+
+   /* Enable TIM2 counter */
+   TIM2_CR1 |= (1U << 0);
+
+    /* Wait until timer reaches ARR */
+
+	while((TIM2_SR &(1U<<0)) ==0)
+{
+;
+}
+
+  /* Disable TIM2 */
+
+	TIM2_CR1 &= ~(1U << 0);
+}
+/* Main Function */
+
+int main (void)
+{
+  u_int8 led;
+  /* Enable GPIOE clock */
+  RCC_AHBENR |=(1<<21);
+	 /* Enable TIM2 clock */
+
+  RCC_APB1ENR |= (1<<0);
+
+/* Configure PE8-PE15 as output PE8,PE9.PE10,PE11,PE12,PE13,PE14,PE15 */  
+  for (int pin=8; pin<=15; pin++)
+{
+	GPIOE_MODER &= (3U<< (pin * 2));
+	GPIOE_ODR |= ~(1U<< (pin * 2));
+}
+ /* Configure TIM2 */
+/* Disable TIM2 */
+	TIM2_CR1 &= ~(1U << 0);
+
+ /* Set prescaler to 200 */
+	TIM2_PSC =199;
+
+ /* Set auto-reload value to 999 */
+
+	TIM2_ARR = 999;
+/* Generate update event to load PSC and ARR */
+	TIM2_EGR = (1U << 0);
+
+    while(1)
+    {
+        for(led = 8; led <= 15; led++)
+        {
+            GPIOE_ODR = (1U << led);
+
+            delay_200ms();
+        }
+}
+}
+
+
+
