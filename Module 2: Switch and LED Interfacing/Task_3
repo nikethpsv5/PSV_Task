@@ -4,3 +4,38 @@ PE15).
 PA0-input 
 PE8,PE9,PE10,PE11,PE12,PE13,PE14,PE15-output
 */
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOA */
+#define GPIOA_MODER   (*(volatile uint32_t *)0x48000000)
+#define GPIOA_IDR     (*(volatile uint32_t *)0x48000010)
+
+/* GPIOE */
+#define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR     (*(volatile uint32_t *)0x48001014)
+
+int main(void)
+{
+    /* 1. Enable clock for GPIOA */
+    RCC_AHBENR |= (1U << 17);
+
+    /* 2. Enable clock for GPIOE */
+    RCC_AHBENR |= (1U << 21);
+
+    /* 3. Configure PA0 as Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* 4. Configure PE8 to PE15 as Output */
+   for (int pin=8; pin<=15; pin++)
+    { 
+      GPIOE_MODER &= ~(3U << (2* pin));
+      GPIOE_MODER |=  (1U << (2* pin));
+    }
+   while(1)
+    {
+      for 
+    } 
+}
