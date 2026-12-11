@@ -1,1 +1,2 @@
-
+/* Write a program to configure TIM2 to generate a 1-second delay and blink an LED
+connected to PE9. */
