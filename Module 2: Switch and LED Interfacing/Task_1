@@ -1,1 +1,2 @@
-/*  */
+/* Write a program to turn ON an LED when the push button connected to PA0 is
+pressed and turn it OFF when the button is released.  */
