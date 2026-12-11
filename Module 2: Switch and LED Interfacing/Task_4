@@ -29,6 +29,15 @@ int main(void)
     /* 3. Configure PA0 as Input */
     GPIOA_MODER &= ~(3U << 0);
 
-    /* 4. Configure PE9 as Output */
-    GPIOE_MODER &= ~(3U << 18);
-    GPIOE_MODER |=  (1U << 18);
+    /* 4. Configure PE8 to PE15 as Output */
+   for (int pin=8; pin<=15; pin++)
+    { 
+      GPIOE_MODER &= ~(3U << (2* pin));
+      GPIOE_MODER |=  (1U << (2* pin));
+    }
+   while(1)
+    {
+    
+    }
+}
+
