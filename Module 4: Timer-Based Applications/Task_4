@@ -1,0 +1,2 @@
+/* Write a program to generate a periodic buzzer alarm with a 1-second interval using
+TIM2 and indicate the alarm status using an LED. */
