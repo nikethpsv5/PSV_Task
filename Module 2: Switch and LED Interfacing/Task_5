@@ -1,1 +1,3 @@
-/*  */
+/* Write a program in which every press of the switch connected to PA0 moves the
+glowing LED to the next position, starting from PE8 and ending at PE15. After PE15,
+restart from PE8.  */
