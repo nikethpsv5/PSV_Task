@@ -1,2 +1,5 @@
 /* Write a program to increment a counter every time the switch connected to PA0 is
-pressed and display the counter value in binary format using eight LEDs (PE8–PE15). */
+pressed and display the counter value in binary format using eight LEDs (PE8–PE15).
+PA0-input 
+PE8,PE9,PE10,PE11,PE12,PE13,PE14,PE15-output
+*/
