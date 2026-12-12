@@ -1,1 +1,2 @@
-/*  */
+/* Write a program to blink alternate LEDs. First turn ON P8, PE10, PE12, PE14 and
+then PE9, PE11, PE13, PE15 with a delay of 500 ms in between  */
