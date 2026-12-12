@@ -1,2 +1,5 @@
 /* Write a program to blink alternate LEDs. First turn ON P8, PE10, PE12, PE14 and
-then PE9, PE11, PE13, PE15 with a delay of 500 ms in between  */
+then PE9, PE11, PE13, PE15 with a delay of 500 ms in between 
+PE8,PE9,PE10,PE11,PE12,PE13,PE14,PE15-output   
+1st button press 10101010
+2nd button press 01010101*/
