@@ -26,10 +26,10 @@ int main(void)
     /* 2. Enable clock for GPIOA */
     RCC_AHBENR |= (1U << 21);
 
-    /* 3. Configure PE9 as Input */
+    /* 3. Configure PE9 as Output */
     GPIOA_MODER &= ~(3U << 0);
 
-    /* 4. Configure PA0 as Output */
+    /* 4. Configure PA0 as Input */
     GPIOE_MODER &= ~(3U << 18);
     GPIOE_MODER |=  (1U << 18);
 
