@@ -1,2 +1,43 @@
 /* Write a program to turn ON all eight LEDs (PE8–PE15) simultaneously for 1 second
 and turn them OFF for 1 second. */
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR (*(volatile uint32_t *)0x40021014)
+
+/* GPIOE */
+#define GPIOE_MODER (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR   (*(volatile uint32_t *)0x48001014)
+
+void delay(void)
+{
+ volatile uint32_t i;
+
+    for(i= 0; i < 1000; i++)
+    {
+       ;
+    }
+}
+
+int main(void)
+{
+    RCC_AHBENR |= (1U << 21);
+
+    for(int pin = 8; pin <= 15; pin++)
+    {
+*       GPIOE_MODER &= ~(3U << (2 *pin));
+        GPIOE_MODER |=  (1U*<< (2 *pin));
+    }
+
+    while(1)
+    {
+        GPIOE_ODR = 0xFF00;   // All LEDs ON  (GPIOE_ODR &= ~((1<<8) | (1<<9) | (1<<10) | (1<<11) |
+               (1<<12)| (1<<13)| (1<<14)| (1<<15));//
+
+        delay();
+
+        GPIOE_ODR = 0x0000;   // All LEDs OFF
+
+        delay();
+    }
+}
