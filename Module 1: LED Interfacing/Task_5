@@ -1,1 +1,2 @@
-/*  */
+/* Write a program to implement a Knight Rider LED pattern, moving from PE8 to
+PE15 and then reversing from PE15 to PE8. Delay between ON and OFF is 300ms  */
