@@ -1,2 +1,64 @@
 /* Write a program to implement a Knight Rider LED pattern, moving from PE8 to
-PE15 and then reversing from PE15 to PE8. Delay between ON and OFF is 300ms  */
+PE15 and then reversing from PE15 to PE8. Delay between ON and OFF is 300ms  
+Knight Rider Pattern:
+Forward:
+PE8 → PE9 → PE10 → PE11 → PE12 → PE13 → PE14 → PE15
+
+Backward:
+PE14 ← PE13 ← PE12 ← PE11 ← PE10 ← PE9 ← PE8
+
+Repeat
+
+*/
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOE */
+#define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR     (*(volatile uint32_t *)0x48001014)
+
+/* Delay */
+void delay(void)
+{
+    volatile uint32_t i;
+
+    for(i = 0; i < 300000; i++)
+    {
+        ;
+    }
+}
+
+int main(void)
+{
+    /* Enable GPIOE Clock */
+    RCC_AHBENR |= (1U << 21);
+
+    /* Configure PE8-PE15 as Output */
+    for(int pin = 8; pin <= 15; pin++)
+    {
+        GPIOE_MODER &= ~(3U << (2 * pin));
+        GPIOE_MODER |=  (1U << (2 * pin));
+    }
+
+    while(1)
+    {
+        /* Forward Direction */
+        for(int led = 8; led <= 15; led++)
+        {
+            GPIOE_ODR = (1U << led);
+
+            delay();
+        }
+
+        /* Reverse Direction */
+        for(int led = 14; led >= 8; led--)
+        {
+            GPIOE_ODR = (1U << led);
+
+            delay();
+        }
+    }
+}
