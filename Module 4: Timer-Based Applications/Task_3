@@ -1,6 +1,90 @@
 /* Write a program to activate the buzzer for 2 seconds using TIM2 whenever the switch
 connected to PA0 is pressed.
-PA0 ->input
-Timer 2 sec  (2000000)
-PE0->output 
+PA0  -> Switch Input
+PC0  -> Buzzer Output
+
+When PA0 is pressed:
+    Buzzer ON
+    Wait 2 seconds using TIM2
+    Buzzer OFF
 */
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR      (*(volatile uint32_t*)0x40021014)
+#define RCC_APB1ENR     (*(volatile uint32_t*)0x4002101C)
+
+/* GPIOA */
+#define GPIOA_MODER     (*(volatile uint32_t*)0x48000000)
+#define GPIOA_IDR       (*(volatile uint32_t*)0x48000010)
+
+/* GPIOC */
+#define GPIOC_MODER     (*(volatile uint32_t*)0x48000800)
+#define GPIOC_ODR       (*(volatile uint32_t*)0x48000814)
+
+/* TIM2 */
+#define TIM2_CR1        (*(volatile uint32_t*)0x40000000)
+#define TIM2_SR         (*(volatile uint32_t*)0x40000010)
+#define TIM2_EGR        (*(volatile uint32_t*)0x40000014)
+#define TIM2_CNT        (*(volatile uint32_t*)0x40000024)
+#define TIM2_PSC        (*(volatile uint32_t*)0x40000028)
+#define TIM2_ARR        (*(volatile uint32_t*)0x4000002C)
+
+/* 2-second delay using TIM2 */
+void delay_2sec(void)
+{
+    TIM2_CNT = 0;
+
+    TIM2_SR &= ~(1U << 0);
+
+    TIM2_CR1 |= (1U << 0);
+
+    while((TIM2_SR & (1U << 0)) == 0)
+    {
+        ;
+    }
+
+    TIM2_CR1 &= ~(1U << 0);
+}
+
+int main(void)
+{
+    /* Enable GPIOA Clock */
+    RCC_AHBENR |= (1U << 17);
+
+    /* Enable GPIOC Clock */
+    RCC_AHBENR |= (1U << 19);
+
+    /* Enable TIM2 Clock */
+    RCC_APB1ENR |= (1U << 0);
+
+    /* PA0 Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* PC0 Output */
+    GPIOC_MODER &= ~(3U << 0);
+    GPIOC_MODER |=  (1U << 0);
+
+    /* Configure TIM2 */
+    TIM2_CR1 &= ~(1U << 0);
+
+    TIM2_PSC = 7999;
+    TIM2_ARR = 1999;
+
+    TIM2_EGR |= (1U << 0);
+
+    while(1)
+    {
+        if((GPIOA_IDR & (1U << 0)) == 0)
+        {
+            GPIOC_ODR |= (1U << 0);     /* Buzzer ON */
+
+            delay_2sec();               /* 2 seconds */
+
+            GPIOC_ODR &= ~(1U << 0);    /* Buzzer OFF */
+
+            while((GPIOA_IDR & (1U << 0)) == 0);
+        }
+    }
+}
