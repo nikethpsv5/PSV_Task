@@ -1,1 +1,2 @@
-/*  */
+/* Write a program to turn ON all eight LEDs (PE8–PE15) simultaneously for 1 second
+and turn them OFF for 1 second. */
