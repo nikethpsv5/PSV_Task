@@ -1,1 +1,2 @@
-/*  */
+/* Write a program to turn ON the buzzer connected to PC0 when the switch connected
+to PA0 is pressed and turn it OFF when the switch is released. */
