@@ -1,2 +1,55 @@
 /* Write a program to activate the buzzer for 2 seconds when the switch is pressed, even
 if the switch is released before 2 seconds */
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOA */
+#define GPIOA_MODER   (*(volatile uint32_t *)0x48000000)
+#define GPIOA_IDR     (*(volatile uint32_t *)0x48000010)
+
+/* GPIOC */
+#define GPIOC_MODER   (*(volatile uint32_t *)0x48000800)
+#define GPIOC_ODR     (*(volatile uint32_t *)0x48000814)
+
+void delay_2sec(void)
+{
+    volatile uint32_t i;
+
+    for(i = 0; i < 2000000; i++)
+    {
+        ;
+    }
+}
+
+int main(void)
+{
+    /* Enable GPIOA Clock */
+    RCC_AHBENR |= (1U << 17);
+
+    /* Enable GPIOC Clock */
+    RCC_AHBENR |= (1U << 19);
+
+    /* PA0 Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* PC0 Output */
+    GPIOC_MODER &= ~(3U << 0);
+    GPIOC_MODER |=  (1U << 0);
+
+    while(1)
+    {
+        if((GPIOA_IDR & (1U << 0)) == 0U)
+        {
+            GPIOC_ODR |= (1U << 0);     /* Buzzer ON */
+
+            delay_2sec();               /* Keep buzzer ON for 2 sec */
+
+            GPIOC_ODR &= ~(1U << 0);    /* Buzzer OFF */
+
+            while((GPIOA_IDR & (1U << 0)) == 0U);
+        }
+    }
+}
