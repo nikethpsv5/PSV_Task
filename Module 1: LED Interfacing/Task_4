@@ -1,2 +1,63 @@
 /*  Write a program to implement a running LED pattern from PE8 to PE15 with a 200
-ms delay between successive LEDs. */
+ms delay between successive LEDs.
+Suppose PE8 is glowing.
+
+PE8 ON
+Wait:200 ms
+
+Then:
+PE9 ON
+Wait:200 ms
+
+Then:
+PE10 ON
+Wait:200 ms
+
+This waiting time between LED movements is called:
+
+delay between successive LEDs
+
+*/
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOE */
+#define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR     (*(volatile uint32_t *)0x48001014)
+
+/* Delay Function */
+void delay(void)
+{
+    volatile uint32_t i;
+
+    for(i = 0; i < 200000; i++)
+    {
+        ;
+    }
+}
+
+int main(void)
+{
+    /* Enable GPIOE Clock */
+    RCC_AHBENR |= (1U << 21);
+
+    /* Configure PE8-PE15 as Output */
+    for(int pin = 8; pin <= 15; pin++)
+    {
+        GPIOE_MODER &= ~(3U << (2 * pin));
+        GPIOE_MODER |=  (1U << (2 * pin));
+    }
+
+    while(1)
+    {
+        for(int led = 8; led <= 15; led++)
+        {
+            GPIOE_ODR = (1U << led);
+
+            delay();
+        }
+    }
+}
