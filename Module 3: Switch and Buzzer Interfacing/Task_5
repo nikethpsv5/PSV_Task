@@ -1,2 +1,96 @@
 /* Write a program to activate the buzzer and generate a running LED pattern across
-PE8–PE15 whenever the switch is pressed. */
+PE8–PE15 whenever the switch is pressed.
+Buzzer ON
+
+PE8 ON
+delay
+
+PE9 ON
+delay
+
+PE10 ON
+delay
+
+...
+
+PE15 ON
+delay
+
+Buzzer OFF
+*/
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOA */
+#define GPIOA_MODER   (*(volatile uint32_t *)0x48000000)
+#define GPIOA_IDR     (*(volatile uint32_t *)0x48000010)
+
+/* GPIOC */
+#define GPIOC_MODER   (*(volatile uint32_t *)0x48000800)
+#define GPIOC_ODR     (*(volatile uint32_t *)0x48000814)
+
+/* GPIOE */
+#define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR     (*(volatile uint32_t *)0x48001014)
+
+/* Delay */
+void delay(void)
+{
+    volatile uint32_t i;
+
+    for(i = 0; i < 200000; i++)
+    {
+        ;
+    }
+}
+
+int main(void)
+{
+    /* Enable Clocks */
+    RCC_AHBENR |= (1U << 17);  /* GPIOA */
+    RCC_AHBENR |= (1U << 19);  /* GPIOC */
+    RCC_AHBENR |= (1U << 21);  /* GPIOE */
+
+    /* PA0 Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* PC0 Output (Buzzer) */
+    GPIOC_MODER &= ~(3U << 0);
+    GPIOC_MODER |=  (1U << 0);
+
+    /* PE8-PE15 Output */
+    for(int pin = 8; pin <= 15; pin++)
+    {
+        GPIOE_MODER &= ~(3U << (2 * pin));
+        GPIOE_MODER |=  (1U << (2 * pin));
+    }
+
+    while(1)
+    {
+        if((GPIOA_IDR & (1U << 0)) == 0)
+        {
+            /* Buzzer ON */
+            GPIOC_ODR |= (1U << 0);
+
+            /* Running LED Pattern */
+            for(int led = 8; led <= 15; led++)
+            {
+                GPIOE_ODR = (1U << led);
+
+                delay();
+            }
+
+            /* Buzzer OFF */
+            GPIOC_ODR &= ~(1U << 0);
+        }
+        else
+        {
+            GPIOC_ODR &= ~(1U << 0);
+
+            GPIOE_ODR = 0;
+        }
+    }
+}
