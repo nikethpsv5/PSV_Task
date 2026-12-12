@@ -7,6 +7,12 @@ When PA0 is pressed:
     Buzzer ON
     Wait 2 seconds using TIM2
     Buzzer OFF
+---------------
+8 MHz / 8000 = 1000 Hz
+
+1 count = 1 ms
+
+2000 counts = 2 sec
 */
 
 #include <stdint.h>
