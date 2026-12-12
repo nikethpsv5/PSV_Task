@@ -1,5 +1,59 @@
 /* Write a program to blink alternate LEDs. First turn ON P8, PE10, PE12, PE14 and
 then PE9, PE11, PE13, PE15 with a delay of 500 ms in between 
 PE8,PE9,PE10,PE11,PE12,PE13,PE14,PE15-output   
-1st button press 10101010
-2nd button press 01010101*/
+Step 1:
+PE8 PE10 PE12 PE14 ON
+PE9 PE11 PE13 PE15 OFF
+
+Wait 500ms
+
+Step 2:
+PE9 PE11 PE13 PE15 ON
+PE8 PE10 PE12 PE14 OFF
+
+Wait 500ms
+
+Repeat forever */
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOE */
+#define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR     (*(volatile uint32_t *)0x48001014)
+
+void delay(void)
+{
+    volatile uint32_t i;
+
+    for(i = 0; i < 500000; i++)
+    {
+        ;
+    }
+}
+
+int main(void)
+{
+    RCC_AHBENR |= (1U << 21);
+
+    for(int pin = 8; pin <= 15; pin++)
+    {
+        GPIOE_MODER &= ~(3U << (2 * pin));
+        GPIOE_MODER |=  (1U << (2 * pin));
+    }
+
+    while(1)
+    {
+        /* PE8 PE10 PE12 PE14 ON */
+        GPIOE_ODR = (1U<<8) |(1U<<10)|(1U<<12)|(1U<<14);
+
+        delay();
+
+        /* PE9 PE11 PE13 PE15 ON */
+        GPIOE_ODR = (1U<<9) |(1U<<11)|(1U<<13)|(1U<<15);
+
+        delay();
+    }
+}
