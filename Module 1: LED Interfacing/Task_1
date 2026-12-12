@@ -1,2 +1,47 @@
 /* Write an Embedded C program to blink LED3 (PE9) with 500 ms ON and 500 ms
-OFF delay. */
+OFF delay.
+PE9-output
+*/
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOE */
+#define GPIOE_MODER   (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR     (*(volatile uint32_t *)0x48001014)
+
+void delay(void)
+{
+    volatile uint32_t i;
+
+    for(i = 0; i < 500000; i++)
+    {
+        ;
+    }
+}
+
+int main(void)
+{
+    /* Enable GPIOE clock */
+    RCC_AHBENR |= (1U << 21);
+
+    /* Configure PE9 as output */
+    GPIOE_MODER &= ~(3U << 18);
+    GPIOE_MODER |=  (1U << 18);
+
+    while(1)
+    {
+        /* LED ON */
+        GPIOE_ODR |= (1U << 9);
+
+        delay();
+
+        /* LED OFF */
+        GPIOE_ODR &= ~(1U << 9);
+
+        delay();
+    }
+}
+
