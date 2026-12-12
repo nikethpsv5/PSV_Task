@@ -1,2 +1,59 @@
 /* Write a program to turn ON an LED and activate the buzzer simultaneously when the
-switch connected to PA0 is pressed */
+switch connected to PA0 is pressed 
+PA0- Input
+PC0-Output (bazzer)
+PC1-Output (LED)
+Switch Pressed  -> Buzzer ON + LED ON
+Switch Released -> Buzzer OFF + LED OFF
+*/
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR (*(volatile uint32_t *)0x40021014)
+
+/* GPIOA */
+#define GPIOA_MODER (*(volatile uint32_t *)0x48000000)
+#define GPIOA_IDR   (*(volatile uint32_t *)0x48000010)
+
+/* GPIOC */
+#define GPIOC_MODER (*(volatile uint32_t *)0x48000800)
+#define GPIOC_ODR   (*(volatile uint32_t *)0x48000814)
+
+int main(void)
+{
+    /* Enable GPIOA clock */
+    RCC_AHBENR |= (1U << 17);
+
+    /* Enable GPIOC clock */
+    RCC_AHBENR |= (1U << 19);
+
+    /* PA0 as Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* PC0 as Output (Buzzer) */
+    GPIOC_MODER &= ~(3U << 0);
+    GPIOC_MODER |=  (1U << 0);
+
+    /* PC1 as Output (LED) */
+    GPIOC_MODER &= ~(3U << 2);   //MODER bits = 3:2   Pin 0 -> bits 1:0
+                                                     [ Pin 1 -> bits 3:2]
+                                                      Pin 2 -> bits 5:4
+    GPIOC_MODER |=  (1U << 2);
+
+    while(1)
+    {
+        if((GPIOA_IDR & (1U << 0)) == 0U)
+        {
+            /* Switch Pressed */
+            GPIOC_ODR |= (1U << 0);  // Buzzer ON
+            GPIOC_ODR |= (1U << 1);  // LED ON
+        }
+        else
+        {
+            /* Switch Released */
+            GPIOC_ODR &= ~(1U << 0); // Buzzer OFF
+            GPIOC_ODR &= ~(1U << 1); // LED OFF
+        }
+    }
+}
