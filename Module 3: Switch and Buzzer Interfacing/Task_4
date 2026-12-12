@@ -1,2 +1,64 @@
 /*  Write a program to generate a short beep every time the switch connected to PA0 is
 pressed.*/
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR    (*(volatile uint32_t *)0x40021014)
+
+/* GPIOA */
+#define GPIOA_MODER   (*(volatile uint32_t *)0x48000000)
+#define GPIOA_IDR     (*(volatile uint32_t *)0x48000010)
+
+/* GPIOC */
+#define GPIOC_MODER   (*(volatile uint32_t *)0x48000800)
+#define GPIOC_ODR     (*(volatile uint32_t *)0x48000814)
+
+/* Short Delay */
+void delay(void)
+{
+    volatile uint32_t i;
+
+    for(i = 0; i < 100000; i++)
+    {
+        ;
+    }
+}
+
+int main(void)
+{
+    uint8_t prevState = 1;
+    uint8_t currState;
+
+    /* Enable GPIOA Clock */
+    RCC_AHBENR |= (1U << 17);
+
+    /* Enable GPIOC Clock */
+    RCC_AHBENR |= (1U << 19);
+
+    /* PA0 as Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* PC0 as Output (Buzzer) */
+    GPIOC_MODER &= ~(3U << 0);
+    GPIOC_MODER |=  (1U << 0);
+
+    while(1)
+    {
+        currState = (GPIOA_IDR & (1U << 0));
+
+        /* Detect New Button Press */
+        if((currState == 0) && (prevState != 0))
+        {
+            /* Buzzer ON */
+            GPIOC_ODR |= (1U << 0);
+
+            delay();      /* Short Beep */
+
+            /* Buzzer OFF */
+            GPIOC_ODR &= ~(1U << 0);
+        }
+
+        prevState = currState;
+    }
+}
