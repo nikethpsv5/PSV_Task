@@ -1,2 +1,48 @@
 /* Write a program to turn ON the buzzer connected to PC0 when the switch connected
-to PA0 is pressed and turn it OFF when the switch is released. */
+to PA0 is pressed and turn it OFF when the switch is released. 
+PA0 ->Input
+PC0 ->Output
+
+*/
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR   (*(volatile uint32_t *)0x40021014)
+
+/* GPIOA */
+#define GPIOA_MODER  (*(volatile uint32_t *)0x48000000)
+#define GPIOA_IDR    (*(volatile uint32_t *)0x48000010)
+
+/* GPIOC */
+#define GPIOC_MODER  (*(volatile uint32_t *)0x48000800)
+#define GPIOC_ODR    (*(volatile uint32_t *)0x48000814)
+
+int main(void)
+{
+    /* Enable GPIOA clock */
+    RCC_AHBENR |= (1U << 17);
+
+    /* Enable GPIOC clock */
+    RCC_AHBENR |= (1U << 19);
+
+    /* PA0 as Input */
+    GPIOA_MODER &= ~(3U << 0);
+
+    /* PC0 as Output */
+    GPIOC_MODER &= ~(3U << 0);
+    GPIOC_MODER |=  (1U << 0);
+
+    while(1)
+    {
+        if((GPIOA_IDR & (1U << 0)) == 0U)
+        {
+            /* Switch Pressed */
+            GPIOC_ODR |= (1U << 0);
+        }
+        else
+        {
+            /* Switch Released */
+            GPIOC_ODR &= ~(1U <<*0);
+        }
+    }
+}
