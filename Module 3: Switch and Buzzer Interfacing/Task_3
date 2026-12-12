@@ -1,1 +1,2 @@
-/*  */
+/* Write a program to activate the buzzer for 2 seconds when the switch is pressed, even
+if the switch is released before 2 seconds */
