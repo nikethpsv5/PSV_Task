@@ -1,1 +1,2 @@
-/*  */
+/*  Write a program to implement a running LED pattern from PE8 to PE15 with a 200
+ms delay between successive LEDs. */
