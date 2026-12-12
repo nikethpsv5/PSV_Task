@@ -1,2 +1,6 @@
 /* Write a program to activate the buzzer for 2 seconds using TIM2 whenever the switch
-connected to PA0 is pressed. */
+connected to PA0 is pressed.
+PA0 ->input
+Timer 2 sec  (2000000)
+PE0->output 
+*/
