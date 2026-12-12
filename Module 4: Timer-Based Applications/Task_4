@@ -1,2 +1,95 @@
 /* Write a program to generate a periodic buzzer alarm with a 1-second interval using
-TIM2 and indicate the alarm status using an LED. */
+TIM2 and indicate the alarm status using an LED.
+Buzzer ON  + LED ON
+   1 sec delay (TIM2)
+Buzzer OFF + LED OFF
+   1 sec delay (TIM2)
+Repeat forever
+--------------
+Alarm Active  = LED ON + Buzzer ON
+Alarm Inactive = LED OFF + Buzzer OFF
+*/
+
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR      (*(volatile uint32_t*)0x40021014)
+#define RCC_APB1ENR     (*(volatile uint32_t*)0x4002101C)
+
+/* GPIOC */
+#define GPIOC_MODER     (*(volatile uint32_t*)0x48000800)
+#define GPIOC_ODR       (*(volatile uint32_t*)0x48000814)
+
+/* GPIOE */
+#define GPIOE_MODER     (*(volatile uint32_t*)0x48001000)
+#define GPIOE_ODR       (*(volatile uint32_t*)0x48001014)
+
+/* TIM2 */
+#define TIM2_CR1        (*(volatile uint32_t*)0x40000000)
+#define TIM2_SR         (*(volatile uint32_t*)0x40000010)
+#define TIM2_EGR        (*(volatile uint32_t*)0x40000014)
+#define TIM2_CNT        (*(volatile uint32_t*)0x40000024)
+#define TIM2_PSC        (*(volatile uint32_t*)0x40000028)
+#define TIM2_ARR        (*(volatile uint32_t*)0x4000002C)
+
+/* 1 Second Delay */
+void delay_1sec(void)
+{
+    TIM2_CNT = 0;
+
+    TIM2_SR &= ~(1U << 0);
+
+    TIM2_CR1 |= (1U << 0);
+
+    while((TIM2_SR & (1U << 0)) == 0)
+    {
+        ;
+    }
+
+    TIM2_CR1 &= ~(1U << 0);
+}
+
+int main(void)
+{
+    /* Enable GPIOC Clock */
+    RCC_AHBENR |= (1U << 19);
+
+    /* Enable GPIOE Clock */
+    RCC_AHBENR |= (1U << 21);
+
+    /* Enable TIM2 Clock */
+    RCC_APB1ENR |= (1U << 0);
+
+    /* PC0 Output (Buzzer) */
+    GPIOC_MODER &= ~(3U << 0);
+    GPIOC_MODER |=  (1U << 0);
+
+    /* PE9 Output (LED) */
+    GPIOE_MODER &= ~(3U << 18);
+    GPIOE_MODER |=  (1U << 18);
+
+    /* TIM2 Configuration */
+    TIM2_CR1 &= ~(1U << 0);
+
+    TIM2_PSC = 7999;    /* 8MHz -> 1kHz */
+
+    TIM2_ARR = 999;     /* 1000 counts = 1 sec */
+
+    TIM2_EGR |= (1U << 0);
+
+    while(1)
+    {
+        /* Alarm ON */
+        GPIOC_ODR |= (1U << 0);
+        GPIOE_ODR |= (1U << 9);
+
+        delay_1sec();
+
+        /* Alarm OFF */
+        GPIOC_ODR &= ~(1U << 0);
+        GPIOE_ODR &= ~(1U << 9);
+
+        delay_1sec();
+    }
+}
