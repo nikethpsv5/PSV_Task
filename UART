@@ -1,0 +1,85 @@
+Requirement
+Microcontroller: STM32F303
+Communication: USART1 (UART)
+TX Pin: PA9
+Alternate Function: AF7
+Baud Rate: 9600
+Transmit Message: Hello UART
+Programming: Embedded C using registers (without HAL)
+
+#include <stdint.h>
+
+/* RCC Registers */
+#define RCC_AHBENR     (*(volatile uint32_t *)0x40021014)
+#define RCC_APB2ENR    (*(volatile uint32_t *)0x40021018)
+
+/* GPIOA Registers */
+#define GPIOA_MODER    (*(volatile uint32_t *)0x48000000)
+#define GPIOA_AFRH     (*(volatile uint32_t *)0x48000024)
+
+/* USART1 Registers */
+#define USART1_CR1     (*(volatile uint32_t *)0x40013800)
+#define USART1_CR2     (*(volatile uint32_t *)0x40013804)
+#define USART1_CR3     (*(volatile uint32_t *)0x40013808)
+#define USART1_BRR     (*(volatile uint32_t *)0x4001380C)
+#define USART1_ISR     (*(volatile uint32_t *)0x4001381C)
+#define USART1_TDR     (*(volatile uint32_t *)0x40013828)
+
+int main(void)
+{
+    char message[] = "Hello UART\r\n";
+    int i;
+
+    // STEP 1: Enable GPIOA clock
+    RCC_AHBENR |= (1U << 17);
+
+    // STEP 2: Enable USART1 clock
+    RCC_APB2ENR |= (1U << 14);
+
+    // STEP 3: Configure PA9 as Alternate Function
+    GPIOA_MODER &= ~(3U << 18);
+    GPIOA_MODER |=  (2U << 18);
+
+    // STEP 4: Configure PA9 as AF7 (USART1_TX)
+    GPIOA_AFRH &= ~(0xFU << 4);
+    GPIOA_AFRH |=  (7U << 4);
+
+    // STEP 5: Disable USART before configuration
+    USART1_CR1 = 0;
+
+    // STEP 6: Configure one stop bit
+    USART1_CR2 = 0;
+
+    // STEP 7: Disable hardware flow control
+    USART1_CR3 = 0;
+
+    // STEP 8: Configure baud rate = 9600
+    // Assumption: USART1 clock = 8 MHz
+    USART1_BRR = 0x341;
+
+    // STEP 9: Enable USART and transmitter
+    // UE = Bit 0
+    // TE = Bit 3
+    USART1_CR1 = (1U << 0) | (1U << 3);
+
+    while (1)
+    {
+        // STEP 10: Transmit string
+        for (i = 0; message[i] != '\0'; i++)
+        {
+            // Wait until TDR is empty
+            // TXE = Bit 7
+            while ((USART1_ISR & (1U << 7)) == 0);
+
+            // Write character into TDR
+            USART1_TDR = message[i];
+        }
+
+        // Wait until transmission completes
+        while ((USART1_ISR & (1U << 6)) == 0);
+
+        // Simple delay between messages
+        for (volatile uint32_t delay = 0;
+             delay < 1000000U; delay++);
+    }
+}
