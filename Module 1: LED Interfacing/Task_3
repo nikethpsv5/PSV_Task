@@ -35,9 +35,11 @@ void delay(void)
 }
 
 int main(void)
-{
+{  
+     /* Enable GPIOE Clock */
     RCC_AHBENR |= (1U << 21);
 
+    /* PE8 -PE15 Output */
     for(int pin = 8; pin <= 15; pin++)
     {
         GPIOE_MODER &= ~(3U << (2 * pin));
