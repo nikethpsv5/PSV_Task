@@ -46,7 +46,7 @@ void delay_2sec(void)
 
     TIM2_CR1 |= (1U << 0);
 
-    while((TIM2_SR & (1U << 0)) == 0)
+    while((TIM2_SR & (1U << 0)) == 0U)
     {
         ;
     }
